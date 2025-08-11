@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Soporte — HighFive</title>
+  <style>
+    :root{
+      --bg:#0f1724;--card:#0b1220;--muted:#94a3b8;--accent:#f59e0b;--glass:rgba(255,255,255,0.03);
+      --success:#10b981;--danger:#ef4444;--soft:#e6eef8;
+      --radius:14px;--maxw:980px;
+      font-family:Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;min-height:100vh;background:linear-gradient(180deg,#071025 0%, #081023 60%);color:var(--soft);display:flex;align-items:center;justify-content:center;padding:28px;
+      -webkit-font-smoothing:antialiased;font-smoothing:antialiased;
+    }
+    .wrap{width:100%;max-width:var(--maxw);background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border-radius:18px;padding:20px;box-shadow:0 10px 30px rgba(2,6,23,0.7);border:1px solid rgba(255,255,255,0.03);}
+
+    header{display:flex;align-items:center;gap:16px;margin-bottom:18px}
+    .brand{display:flex;align-items:center;gap:12px}
+    .logo{width:52px;height:52px;border-radius:12px;background:linear-gradient(90deg,var(--accent),#f97316);display:flex;align-items:center;justify-content:center;font-weight:700;color:#081022}
+    h1{margin:0;font-size:18px}
+    p.lead{margin:0;color:var(--muted);font-size:13px}
+
+    .controls{display:flex;gap:10px;margin-left:auto;align-items:center}
+    .btn{background:var(--glass);border:1px solid rgba(255,255,255,0.03);padding:8px 12px;border-radius:10px;color:var(--soft);cursor:pointer;font-weight:600}
+    .btn:hover{transform:translateY(-2px)}
+    .btn.primary{background:linear-gradient(90deg,var(--accent),#f97316);color:#071022;border:none}
+
+    .panel{display:grid;grid-template-columns:340px 1fr;gap:18px}
+
+    aside{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:16px;border-radius:12px;height:520px;border:1px solid rgba(255,255,255,0.02)}
+    .preset-title{font-size:13px;color:var(--muted);margin-bottom:8px}
+    .presets{display:flex;flex-direction:column;gap:10px}
+    .preset{padding:12px;border-radius:10px;background:transparent;border:1px solid rgba(255,255,255,0.02);cursor:pointer;display:flex;align-items:center;gap:10px}
+    .preset:hover{background:rgba(255,255,255,0.01)}
+    .preset strong{display:block}
+    .small{font-size:12px;color:var(--muted)}
+
+    main{background:linear-gradient(180deg, rgba(3,7,18,0.6), rgba(4,7,15,0.4));padding:12px;border-radius:12px;display:flex;flex-direction:column;height:520px;border:1px solid rgba(255,255,255,0.02)}
+    .chat{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:12px}
+
+    .msg{max-width:72%;padding:12px;border-radius:12px;position:relative}
+    .msg.user{align-self:flex-end;background:linear-gradient(90deg,#0ea5a3,#06b6d4);color:#02121a;border-bottom-right-radius:4px}
+    .msg.bot{align-self:flex-start;background:linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.015));border:1px solid rgba(255,255,255,0.02);color:var(--soft)}
+
+    .meta{font-size:11px;color:var(--muted);margin-top:6px}
+    .input-row{display:flex;gap:10px;padding:10px;border-top:1px solid rgba(255,255,255,0.02);align-items:center}
+    .text{flex:1;background:transparent;border:1px solid rgba(255,255,255,0.03);padding:10px;border-radius:10px;color:var(--soft)}
+    .text:focus{outline:none;box-shadow:0 6px 18px rgba(4,8,15,0.6)}
+
+    .overlay{position:fixed;left:0;top:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:rgba(2,6,23,0.6);backdrop-filter:blur(6px);}
+    .panel-ghost{background:linear-gradient(180deg,#071025,#0b1320);padding:18px;border-radius:12px;color:var(--soft);width:420px;box-shadow:0 20px 60px rgba(2,6,23,0.6);border:1px solid rgba(255,255,255,0.03)}
+
+    .typing{display:inline-block;height:10px;vertical-align:middle}
+    .dots span{display:inline-block;width:6px;height:6px;background:var(--muted);border-radius:50%;margin:0 3px;opacity:0;transform:translateY(4px);animation:dots 1s infinite}
+    .dots span:nth-child(2){animation-delay:0.12s}
+    .dots span:nth-child(3){animation-delay:0.24s}
+    @keyframes dots{0%{opacity:0;transform:translateY(4px)}50%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-4px)}}
+
+    .timestamp{font-size:11px;color:var(--muted);margin-left:8px}
+    .actions{display:flex;gap:8px;margin-top:8px}
+    .chip{padding:6px 8px;border-radius:8px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.02);font-size:13px;cursor:pointer}
+
+    /* responsive */
+    @media (max-width:900px){
+      .panel{grid-template-columns:1fr;}
+      aside{order:2;height:180px}
+      main{height:560px}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap" role="application" aria-label="Soporte HighFive">
+    <header>
+      <div class="brand">
+        <div class="logo">HF</div>
+        <div>
+          <h1>Soporte HighFive</h1>
+          <p class="lead">Chat de soporte — respuestas automatizadas y simulación de agente</p>
+        </div>
+      </div>
+      <div class="controls" aria-hidden>
+        <button class="btn">Estado del sistema</button>
+        <button class="btn primary" id="clearBtn">Limpiar chat</button>
+      </div>
+    </header>
+
+    <section class="panel">
+      <aside>
+        <div class="preset-title">Selecciona una pregunta predefinida</div>
+        <div class="presets" role="list">
+          <div class="preset" role="listitem" data-key="1"><div><strong>Tengo problemas con mi cuenta</strong><div class="small">Recuperación, bloqueo o acceso</div></div></div>
+          <div class="preset" role="listitem" data-key="2"><div><strong>No funciona mi código de regalo</strong><div class="small">Códigos caducados o inválidos</div></div></div>
+          <div class="preset" role="listitem" data-key="3"><div><strong>¿Dónde compro los juegos?</strong><div class="small">Opciones y tiendas recomendadas</div></div></div>
+        </div>
+
+        <hr style="margin:14px 0;border:none;border-top:1px solid rgba(255,255,255,0.03)" />
+        <div class="small">Consejos:</div>
+        <ul class="small" style="padding-left:16px;color:var(--muted);margin-top:8px">
+          <li>Usa las preguntas rápidas para respuestas instantáneas.</li>
+          <li>Puedes copiar las soluciones rápidas con el botón "Copiar".</li>
+          <li>En caso de fallo, contacta soporte real en la web oficial.</li>
+        </ul>
+      </aside>
+
+      <main>
+        <div class="chat" id="chat" aria-live="polite"></div>
+
+        <div class="input-row">
+          <input id="manualInput" class="text" placeholder="Escribe un mensaje (opcional)..." aria-label="Mensaje" />
+          <button class="btn" id="sendBtn">Enviar</button>
+        </div>
+      </main>
+    </section>
+  </div>
+
+  <!-- overlay template -->
+  <template id="overlayTpl">
+    <div class="overlay" id="overlay">
+      <div class="panel-ghost">
+        <div style="display:flex;align-items:center;gap:12px">
+          <div style="width:44px;height:44px;border-radius:10px;background:linear-gradient(90deg,var(--accent),#f97316);display:flex;align-items:center;justify-content:center;font-weight:700;color:#081022">HF</div>
+          <div>
+            <div style="font-weight:700">Buscando un soporte automatizado..</div>
+            <div style="margin-top:6px;color:var(--muted)"><span class="dots"><span></span><span></span><span></span></span> Estamos conectando con el mejor agente virtual</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </template>
+
+  <script>
+    // contenido de respuestas predefinidas
+    const RESPONSES = {
+      1: `Has encontrado uno.\n\nEntiendo, podrías intentar ingresar a https://www.netwo.high.support, si ese link no funciona, prueba ir a tu cuenta principal en la página o donde sea que HighFive permita una cuenta y da click en tu perfil, abrirá un menú que dirá \"forzar recuperación de cuenta\", ingresa y podrías recuperarla.`,
+      2: `Has encontrado uno.\n\nEl código de regalo caduca siempre muy rápido, si esperaste hasta que caducara se debe a varios motivos:\n1.- Tardaste mucho\n2.- El código no funciona\n3.- Problemas internos de HighFive\n\nIntenta añadirle al código una palabra así: -HELP y podrías obtener el juego.`,
+      3: `Has encontrado uno.\n\nDirígete a https://www.google.com y ahí encontrarás todo tipo de compras en línea, tanto juegos como otros.`
+    };
+
+    const chat = document.getElementById('chat');
+    const presets = document.querySelectorAll('.preset');
+    const overlayTpl = document.getElementById('overlayTpl');
+    const manualInput = document.getElementById('manualInput');
+    const sendBtn = document.getElementById('sendBtn');
+    const clearBtn = document.getElementById('clearBtn');
+
+    // util: add message to chat
+    function addMessage({who='bot', text='', meta=''}){
+      const el = document.createElement('div');
+      el.className = 'msg ' + (who === 'user' ? 'user' : 'bot');
+      // preserve newlines
+      el.innerHTML = `<div style="white-space:pre-wrap">${escapeHtml(text)}</div>`;
+      const m = document.createElement('div');m.className='meta';
+      m.innerHTML = `<span class="timestamp">${new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</span>`;
+      // actions for bot messages
+      if(who==='bot'){
+        const actions = document.createElement('div');actions.className='actions';
+        const copy = document.createElement('button');copy.className='chip';copy.textContent='Copiar';
+        copy.onclick = ()=>{copyToClipboard(text);copy.textContent='Copiado ✓';setTimeout(()=>copy.textContent='Copiar',1500)};
+        actions.appendChild(copy);
+        // find links and add "Abrir"
+        const links = extractUrls(text);
+        if(links.length){
+          const openBtn = document.createElement('button');openBtn.className='chip';openBtn.textContent='Abrir enlace';
+          openBtn.onclick = ()=>{window.open(links[0],'_blank')};
+          actions.appendChild(openBtn);
+        }
+        m.appendChild(actions);
+      }
+      el.appendChild(m);
+      chat.appendChild(el);
+      chat.scrollTop = chat.scrollHeight - chat.clientHeight;
+      return el;
+    }
+
+    // escape HTML
+    function escapeHtml(str){return str.replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]});}
+
+    // copy helper
+    function copyToClipboard(text){navigator.clipboard?.writeText(text).catch(()=>{});}
+
+    function extractUrls(text){const urlRegex = /(https?:\/\/[\w\-._~:\/?#\[\]@!$&'()*+,;=%]+)/g;return (text.match(urlRegex)||[])}
+
+    // handle preset click
+    presets.forEach(p=>p.addEventListener('click', async ()=>{
+      const key = p.getAttribute('data-key');
+      // add user message
+      addMessage({who:'user', text:p.innerText.trim()});
+
+      // only show the "Buscando un soporte automatizado.." overlay the FIRST time
+      if(typeof window.__hf_firstSearchDone === 'undefined') window.__hf_firstSearchDone = false;
+
+      let overlay = null;
+      if(!window.__hf_firstSearchDone){
+        // show overlay
+        overlay = overlayTpl.content.firstElementChild.cloneNode(true);
+        document.body.appendChild(overlay);
+
+        // wait 5s, then replace overlay text and send response
+        await delay(5000);
+        // change overlay content to "has encontrado uno"
+        const panel = overlay.querySelector('.panel-ghost');
+        panel.innerHTML = `<div style="display:flex;align-items:center;gap:12px"><div style="width:44px;height:44px;border-radius:10px;background:var(--success);display:flex;align-items:center;justify-content:center;font-weight:700;color:#02121a">✓</div><div><div style="font-weight:700">Has encontrado uno</div><div style="margin-top:6px;color:var(--muted)">Respondiendo a tu consulta...</div></div></div>`;
+
+        await delay(800);
+        // remove overlay
+        overlay.remove();
+        window.__hf_firstSearchDone = true;
+      } else {
+        // quick pause to make UX feel responsive but not identical to the first flow
+        await delay(350);
+      }
+
+      // add bot message with final answer
+      const resp = RESPONSES[key] || 'Lo siento, no tengo una respuesta para eso.';
+      addMessage({who:'bot', text:resp});
+
+    }));
+
+    // manual send if user writes custom message
+    sendBtn.addEventListener('click', ()=>{
+      const text = manualInput.value.trim();
+      if(!text) return;
+      addMessage({who:'user', text});
+      manualInput.value='';
+      // optional: auto-simulated bot reply
+      addTypingThenResponse('bot', 'Gracias — un agente humano revisará tu mensaje en breve.');
+    });
+
+    // clear chat
+    clearBtn.addEventListener('click', ()=>{
+      chat.innerHTML='';
+      addSystemNote('Chat limpiado');
+    });
+
+    // helper: simulate typing then response
+    async function addTypingThenResponse(who, text){
+      const typing = document.createElement('div');typing.className='msg bot';typing.innerHTML=`<div class="typing"> <span class="dots"><span></span><span></span><span></span></span> <span style="margin-left:10px;color:var(--muted)">Escribiendo...</span></div>`;
+      chat.appendChild(typing);chat.scrollTop = chat.scrollHeight - chat.clientHeight;
+      await delay(1200 + Math.min(3000, text.length * 30));
+      typing.remove();
+      addMessage({who:who,text:text});
+    }
+
+    function addSystemNote(txt){
+      const el = document.createElement('div');el.style.textAlign='center';el.style.fontSize='13px';el.style.color='var(--muted)';el.style.margin='6px 0';el.textContent=txt;chat.appendChild(el);chat.scrollTop = chat.scrollHeight - chat.clientHeight;
+    }
+
+    function delay(ms){return new Promise(res=>setTimeout(res,ms));}
+
+    // small accessibility: Enter to send
+    manualInput.addEventListener('keydown',(e)=>{if(e.key==='Enter'){e.preventDefault();sendBtn.click();}});
+
+    // seed welcome
+    addMessage({who:'bot', text:'Hola 👋 — Soy el soporte automatizado de HighFive. Elige una de las preguntas rápidas a la izquierda o escribe tu mensaje abajo, de momento solo preguntas que estan ya recomendadas.'});
+  </script>
+</body>
+</html>
