@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Soporte - Rockstar Games</title>
+<style>
+    body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background-color: black;
+        color: white;
+    }
+    header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 15px 30px;
+        background-color: black;
+        position: sticky;
+        top: 0;
+        z-index: 10;
+    }
+    header img {
+        height: 35px;
+    }
+    nav a {
+        margin: 0 15px;
+        color: white;
+        text-decoration: none;
+        font-weight: bold;
+    }
+    nav a:hover {
+        text-decoration: underline;
+    }
+    .btn {
+        background-color: white;
+        color: black;
+        padding: 8px 15px;
+        border-radius: 20px;
+        font-weight: bold;
+        border: none;
+        cursor: pointer;
+    }
+    .hero {
+        position: relative;
+        background-image: url('https://wallpaperaccess.com/full/1525524.jpg');
+        background-size: cover;
+        background-position: center;
+        padding: 100px 20px;
+        text-align: center;
+    }
+    /* Oscurecer la imagen de fondo */
+    .hero::before {
+        content: "";
+        position: absolute;
+        top: 0; left: 0; width: 100%; height: 100%;
+        background: rgba(0,0,0,0.5);
+        z-index: 0;
+    }
+    /* Degradado negro abajo */
+    .hero::after {
+        content: "";
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        height: 150px;
+        background: linear-gradient(to bottom, rgba(0,0,0,0) 0%, rgba(0,0,0,1) 100%);
+        z-index: 0;
+    }
+    .hero h1 {
+        font-size: 40px;
+        margin-bottom: 20px;
+        position: relative;
+        z-index: 1;
+    }
+    .search-box {
+        display: inline-flex;
+        background-color: white;
+        border-radius: 30px;
+        padding: 5px;
+        max-width: 400px;
+        width: 100%;
+        position: relative;
+        z-index: 1;
+    }
+    .search-box input {
+        flex: 1;
+        border: none;
+        outline: none;
+        padding: 10px;
+        border-radius: 30px;
+        font-size: 16px;
+    }
+    .section {
+        padding: 30px;
+    }
+    .cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 15px;
+    }
+    .card {
+        background-color: #111;
+        padding: 20px;
+        border-radius: 10px;
+        text-align: center;
+    }
+    .card img {
+        max-width: 100%;
+        border-radius: 10px;
+    }
+    .card h3 {
+        margin: 10px 0 5px;
+    }
+    .games img {
+        width: 100%;
+        border-radius: 10px;
+    }
+</style>
+</head>
+<body>
+
+<header>
+    <img src="logo.png" alt="Rockstar Logo">
+    <nav>
+        <a href="https://www.google.com">Inicio</a>
+        <a href="#">Estado del Servicio</a>
+        <a href="#">Mi Panel</a>
+    </nav>
+    <button class="btn">Enviar una Solicitud</button>
+</header>
+
+<section class="hero">
+    <h1>¿Cómo podemos ayudarte?</h1>
+    <div class="search-box">
+        <input type="text" id="search" placeholder="Buscar...">
+    </div>
+</section>
+
+<section class="section">
+    <h2>Soluciones Comunes</h2>
+    <div class="cards">
+        <div class="card">
+            <h3>Restablecer mi contraseña</h3>
+            <p>Soporte de cuenta</p>
+        </div>
+        <div class="card">
+            <h3>Cambiar detalles de cuenta</h3>
+            <p>Soporte de cuenta</p>
+        </div>
+        <div class="card">
+            <h3>Vinculación de cuentas</h3>
+            <p>Soporte de cuenta</p>
+        </div>
+        <div class="card">
+            <h3>Eliminar cuenta e información</h3>
+            <p>Soporte de cuenta</p>
+        </div>
+        <div class="card">
+            <h3>Solucionador de red</h3>
+            <p>Soporte de juegos</p>
+        </div>
+        <div class="card">
+            <h3>Configurar verificación en 2 pasos</h3>
+            <p>Soporte de cuenta</p>
+        </div>
+    </div>
+</section>
+
+<section class="section games">
+    <h2>Juegos</h2>
+    <div class="cards">
+        <div class="card"><img src="gta-v.png" alt="GTA V"></div>
+        <div class="card"><img src="gta-online.png" alt="No hay Nada actualmente."></div>
+        <div class="card"><img src="rdr2.png" alt="No hay Nada actualmente."></div>
+        <div class="card"><img src="rdr-online.png" alt="No hay Nada actualmente."></div>
+        <div class="card"><img src="undead-nightmare.png" alt="No hay Nada actualmente."></div>
+    </div>
+</section>
+
+<script>
+    const searchInput = document.getElementById('search');
+
+    searchInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') {
+            window.location.href = "help.html";
+        }
+    });
+</script>
+
+</body>
+</html>
